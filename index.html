@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>그린 픽처: 숲이 그리는 내일 - 카드 덱</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- 카드 캡처를 위한 html2canvas 라이브러리 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        p { margin: 0; }
+
+        body {
+            background-color: #e2e8f0;
+            display: grid;
+            gap: 40px;
+            grid-template-columns: 1fr;
+            margin: 0;
+            padding: 40px 0;
+            place-items: center;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .slide-container {
+            background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png');
+            background-color: #8b5a2b;
+            border-radius: 16px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            height: 900px;
+            padding: 50px 70px;
+            width: 1600px;
+            position: relative;
+        }
+
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: 15px; left: 15px; right: 15px; bottom: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .slide-title {
+            color: #ffffff;
+            font-size: 42px;
+            font-weight: 900;
+            margin: 0 0 40px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 30px;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .game-card {
+            background-color: #f8fafc;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .card-img-placeholder {
+            height: 43%;
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 3px solid #cbd5e1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-img-placeholder i {
+            font-size: 80px;
+            color: #94a3b8;
+            opacity: 0.5;
+        }
+
+        .card-img-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .card-content {
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            background-color: #ffffff;
+            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+        }
+
+        .card-content h3 {
+            font-size: 26px;
+            font-weight: 900;
+            margin: 0 0 15px 0;
+            text-align: center;
+            word-break: keep-all;
+            line-height: 1.3;
+        }
+
+        .sub-title-tag {
+            font-size: 17px;
+            font-weight: 700;
+            display: block;
+            margin-top: 6px;
+        }
+
+        .card-content p {
+            font-size: 19px; /* 초등학생이 읽기 좋은 시원한 폰트 크기 */
+            color: #334155;
+            line-height: 1.5;
+            text-align: center;
+            word-break: keep-all;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            padding: 0 5px;
+        }
+
+        .card-download-btn {
+            margin-top: 15px;
+            padding: 12px 0;
+            background-color: transparent;
+            border: 2px solid;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Noto Sans KR', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .problem-card { border: 4px solid #b91c1c; }
+        .problem-card .card-img-placeholder {
+            background: linear-gradient(to bottom, #fee2e2, #fca5a5);
+            border-bottom-color: #b91c1c;
+        }
+        .problem-card .card-content h3 { color: #991b1b; }
+        .problem-card .sub-title-tag { color: #dc2626; }
+        .problem-card .icon-badge { background-color: #b91c1c; color: white; }
+        .problem-card .card-download-btn { color: #b91c1c; border-color: #b91c1c; }
+        .problem-card .card-download-btn:hover { background-color: #b91c1c; color: white; }
+
+        .resource-card { border: 4px solid #15803d; }
+        .resource-card .card-img-placeholder {
+            background: linear-gradient(to bottom, #dcfce7, #86efac);
+            border-bottom-color: #15803d;
+        }
+        .resource-card .card-content h3 { color: #166534; }
+        .resource-card .sub-title-tag { color: #16a34a; }
+        .resource-card .icon-badge { background-color: #15803d; color: white; }
+        .resource-card .card-download-btn { color: #15803d; border-color: #15803d; }
+        .resource-card .card-download-btn:hover { background-color: #15803d; color: white; }
+
+        .icon-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            border: 2px solid white;
+            z-index: 2;
+        }
+
+        /* 수동 이미지 업로드 관련 스타일 */
+        .card-img-placeholder {
+            cursor: pointer;
+        }
+        
+        .upload-hint {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #1e293b;
+            font-size: 16px;
+            font-weight: 900;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 3;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-align: center;
+            pointer-events: none; /* 힌트가 클릭을 방해하지 않도록 설정 */
+        }
+
+        .card-img-placeholder:hover .upload-hint {
+            opacity: 1;
+        }
+
+        .uploaded-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Slide 2: [문제 카드 1~4] -->
+    <div class="slide-container">
+        <h2 class="slide-title" style="color: #fca5a5;"><i class="fa-solid fa-triangle-exclamation"></i> 붉은색 경고 테마 (문제 1~4)</h2>
+        <div class="card-grid">
+            <div class="game-card problem-card" id="card-p1">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-cloud-bolt"></i></div>
+                    <i class="fa-solid fa-crack"></i>
+                </div>
+                <div class="card-content">
+                    <h3>기후 이변<span class="sub-title-tag">(폭우/가뭄)</span></h3>
+                    <p>비가 너무 많이 오거나 아예 오지 않는 이상한 날씨 때문에 숲이 아파하고 있어요. 목이 말라 시들어가는 나무들과, 갑자기 쏟아진 비에 쓸려가는 흙을 보면 우리 자연이 큰 위험에 빠졌다는 것을 알 수 있답니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-p1', '기후이변')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card problem-card" id="card-p2">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-fire"></i></div>
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                </div>
+                <div class="card-content">
+                    <h3>대형 산불</h3>
+                    <p>바짝 마른 날씨와 작은 불씨 하나가 만나면 숲이 순식간에 까만 잿더미로 변해버려요. 불이 나면 동물 친구들은 집을 잃게 되고, 나쁜 연기가 하늘로 올라가 지구가 점점 더 뜨거워지는 큰 문제가 생깁니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-p2', '대형산불')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card problem-card" id="card-p3">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-temperature-arrow-up"></i></div>
+                    <i class="fa-solid fa-city"></i>
+                </div>
+                <div class="card-content">
+                    <h3>도시 열섬 현상</h3>
+                    <p>빽빽한 건물과 아스팔트 도로만 있는 도시는 시원한 바람이 불지 않아 커다란 찜질방처럼 뜨거워요. 숲과 나무가 없어서 점점 더워지면 에어컨을 더 많이 틀게 되고, 밖은 숨쉬기 힘들 정도로 펄펄 끓게 된답니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-p3', '도시열섬현상')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card problem-card" id="card-p4">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-smog"></i></div>
+                    <i class="fa-solid fa-tree"></i>
+                </div>
+                <div class="card-content">
+                    <h3>미세먼지 및 대기 오염</h3>
+                    <p>공장과 자동차에서 나온 나쁜 연기가 파란 하늘을 뿌옇게 가려버렸어요. 숨쉬기 힘들 정도로 더러워진 공기는 나무들까지 병들게 만들어서, 숲이 깨끗한 공기를 만들어내는 힘을 점점 잃어버리게 합니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-p4', '미세먼지_대기오염')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: [문제 카드 5~8] -->
+    <div class="slide-container">
+        <h2 class="slide-title" style="color: #fca5a5;"><i class="fa-solid fa-triangle-exclamation"></i> 붉은색 경고 테마 (문제 5~8)</h2>
+        <div class="card-grid">
+            <div class="game-card problem-card" id="card-p5">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-crow"></i></div>
+                    <i class="fa-solid fa-leaf-dead"></i>
+                </div>
+                <div class="card-content">
+                    <h3>생물 다양성 감소</h3>
+                    <p>사람들이 숲을 망가뜨리면서 많은 동물과 식물 친구들이 집을 잃고 영영 사라질 위험에 처했어요. 동물 한 마리가 사라지면 그 동물을 먹고사는 다른 동물들도 배고파지기 때문에 결국 숲 전체가 무너지게 됩니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-p5', '생물다양성감소')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card problem-card" id="card-p6">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-disease"></i></div>
+                    <i class="fa-solid fa-bugs"></i>
+                </div>
+                <div class="card-content">
+                    <h3>외래종 침입<span class="sub-title-tag">(생태계 교란)</span></h3>
+                    <p>원래 우리 숲에 살지 않던 낯선 동식물들이 들어와 엄청난 속도로 늘어나고 있어요. 이 친구들이 너무 많아지면 원래 살던 나무와 꽃들이 자랄 자리를 빼앗겨서 숲의 평화로운 질서가 엉망진창이 되고 맙니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-p6', '외래종침입')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card problem-card" id="card-p7">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-hill-rockslide"></i></div>
+                    <i class="fa-solid fa-mountain-sun"></i>
+                </div>
+                <div class="card-content">
+                    <h3>산사태 위험 증가</h3>
+                    <p>나무가 사라져 흙을 꽉 잡아주지 못하는 산에 비가 많이 오면 정말 위험해요. 커다란 바위와 흙더미가 한꺼번에 와르르 쏟아져 내리면서 산 아래에 있는 예쁜 마을과 사람들을 크게 다치게 할 수 있습니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-p7', '산사태위험증가')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card problem-card" id="card-p8">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-dumpster"></i></div>
+                    <i class="fa-solid fa-skull-crossbones"></i>
+                </div>
+                <div class="card-content">
+                    <h3>토양 오염 및 산성화</h3>
+                    <p>함부로 버린 쓰레기와 나쁜 약품들 때문에 건강했던 흙이 까맣게 병들어 버렸어요. 아픈 흙에서는 나무의 뿌리가 썩어버려서, 예쁜 꽃도 튼튼한 나무도 더 이상 자랄 수 없는 슬픈 땅이 되고 맙니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-p8', '토양오염')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: [자원 카드 1~4] -->
+    <div class="slide-container">
+        <h2 class="slide-title" style="color: #86efac;"><i class="fa-solid fa-seedling"></i> 푸른색 희망 테마 (자원 1~4)</h2>
+        <div class="card-grid">
+            <div class="game-card resource-card" id="card-r1">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-microchip"></i></div>
+                    <i class="fa-solid fa-drone"></i>
+                </div>
+                <div class="card-content">
+                    <h3>AI 산림 모니터링<span class="sub-title-tag">(첨단 기술)</span></h3>
+                    <p>똑똑한 인공지능(AI)과 하늘을 나는 드론이 매일매일 숲이 아픈 곳은 없는지 살펴봐 줘요. 산불이 나거나 나쁜 벌레가 생기면 재빨리 찾아내서 숲을 안전하게 지켜주는 최첨단 로봇 파수꾼이랍니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-r1', 'AI산림모니터링')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card resource-card" id="card-r2">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-tree"></i></div>
+                    <i class="fa-solid fa-sun"></i>
+                </div>
+                <div class="card-content">
+                    <h3>정밀 육림 및 숲가꾸기<span class="sub-title-tag">(임업 기술)</span></h3>
+                    <p>나무들이 너무 다닥다닥 붙어있지 않게 사이사이를 솎아주어 따뜻한 햇빛과 시원한 바람이 숲속까지 잘 들어오게 해줘요. 이렇게 정성껏 숲을 가꾸면 나무들이 더 튼튼하게 자라고 나쁜 공기도 쑥쑥 잘 빨아들일 수 있어요.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-r2', '정밀육림_숲가꾸기')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card resource-card" id="card-r3">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-bridge"></i></div>
+                    <i class="fa-solid fa-paw"></i>
+                </div>
+                <div class="card-content">
+                    <h3>생태 통로 연결<span class="sub-title-tag">(인프라)</span></h3>
+                    <p>쌩쌩 달리는 자동차 도로 때문에 길을 건너지 못하는 동물 친구들을 위해 멋진 숲속 다리를 만들어 주었어요. 이 다리 덕분에 동물들이 찻길 사고 없이 안전하게 숲과 숲을 오가며 친구들을 만날 수 있답니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-r3', '생태통로연결')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card resource-card" id="card-r4">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-leaf"></i></div>
+                    <i class="fa-solid fa-building-wheat"></i>
+                </div>
+                <div class="card-content">
+                    <h3>도시 숲 및 수직 정원 조성<span class="sub-title-tag">(공간 혁신)</span></h3>
+                    <p>삭막한 회색빛 건물 벽과 옥상에 초록색 식물과 덩굴을 예쁘게 심어주었어요. 도심 곳곳에 생긴 작은 숲들은 뜨거운 도시를 시원하게 식혀주고 맑은 공기를 뿜어내서 우리가 건강하게 숨 쉴 수 있게 해줍니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-r4', '도시숲_수직정원조성')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: [자원 카드 5~8] -->
+    <div class="slide-container">
+        <h2 class="slide-title" style="color: #86efac;"><i class="fa-solid fa-seedling"></i> 푸른색 희망 테마 (자원 5~8)</h2>
+        <div class="card-grid">
+            <div class="game-card resource-card" id="card-r5">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-spa"></i></div>
+                    <i class="fa-solid fa-bed"></i>
+                </div>
+                <div class="card-content">
+                    <h3>산림 치유 프로그램<span class="sub-title-tag">(복지)</span></h3>
+                    <p>상쾌한 숲속 공기를 마시고 예쁜 새소리를 들으면 우리 몸과 마음이 튼튼해지고 기분도 좋아져요. 나무가 뿜어내는 좋은 향기를 맡으며 해먹에 누워 푹 쉬면, 스트레스도 싹 사라지고 아프지 않게 자연이 우리를 치료해 줍니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-r5', '산림치유프로그램')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card resource-card" id="card-r6">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-person-chalkboard"></i></div>
+                    <i class="fa-solid fa-children"></i>
+                </div>
+                <div class="card-content">
+                    <h3>숲 해설 및 교육<span class="sub-title-tag">(소통)</span></h3>
+                    <p>숲 해설가 선생님과 함께 나뭇잎도 만져보고 도토리도 주우면서 숲의 재미있는 비밀들을 배워요. 숲과 친구가 되는 방법을 배우다 보면, 자연을 아끼고 사랑하는 따뜻한 마음이 쑥쑥 자라나게 된답니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-r6', '숲해설및교육')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card resource-card" id="card-r7">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-mobile-screen"></i></div>
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+                <div class="card-content">
+                    <h3>시민 과학자 프로젝트<span class="sub-title-tag">(참여)</span></h3>
+                    <p>우리 동네 숲에 어떤 곤충과 꽃이 사는지 직접 스마트폰으로 사진을 찍고 기록하는 멋진 활동이에요. 여러분처럼 평범한 사람들이 모여 만든 소중한 관찰 기록들은, 아픈 숲을 지키고 보호하는 데 아주 큰 힘이 됩니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-r7', '시민과학자프로젝트')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+            <div class="game-card resource-card" id="card-r8">
+                <div class="card-img-placeholder">
+                    <div class="icon-badge"><i class="fa-solid fa-shield-halved"></i></div>
+                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                </div>
+                <div class="card-content">
+                    <h3>산림 보호 정책 및 법률<span class="sub-title-tag">(제도)</span></h3>
+                    <p>함부로 나무를 베거나 숲에 쓰레기를 버리지 못하도록 나라에서 아주 튼튼한 규칙과 법을 만들었어요. 이 중요한 약속들을 다 함께 잘 지키면, 숲이 다치지 않고 오랫동안 우리 곁에 푸른 모습으로 남아있을 수 있습니다.</p>
+                    <button class="card-download-btn" data-html2canvas-ignore onclick="downloadCard('card-r8', '산림보호정책')"><i class="fa-solid fa-download"></i> 다운로드</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 다운로드 함수 (html2canvas)
+        function downloadCard(cardId, fileName) {
+            const cardElement = document.getElementById(cardId);
+            
+            // html2canvas 옵션: 배경색 지정, 둥근 모서리, 고해상도(scale 2)
+            html2canvas(cardElement, {
+                scale: 2, 
+                backgroundColor: "#ffffff",
+                borderRadius: "12px",
+                useCORS: true 
+            }).then(canvas => {
+                const image = canvas.toDataURL("image/png");
+                const link = document.createElement('a');
+                link.href = image;
+                link.download = `그린픽처_${fileName}_카드.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+        }
+
+        // 수동 이미지 업로드 스크립트
+        document.addEventListener('DOMContentLoaded', () => {
+            // 숨겨진 파일 입력(input) 엘리먼트 생성
+            const imageInput = document.createElement('input');
+            imageInput.type = 'file';
+            imageInput.accept = 'image/*';
+            imageInput.style.display = 'none';
+            document.body.appendChild(imageInput);
+
+            let currentPlaceholder = null;
+
+            // 모든 이미지 플레이스홀더에 클릭 이벤트 및 업로드 힌트 추가
+            document.querySelectorAll('.card-img-placeholder').forEach(placeholder => {
+                // 호버 시 보여줄 안내 문구 추가
+                const hint = document.createElement('div');
+                hint.className = 'upload-hint';
+                hint.innerHTML = '<i class="fa-solid fa-plus" style="font-size:24px; margin-bottom:5px;"></i>클릭하여 이미지 넣기';
+                placeholder.appendChild(hint);
+
+                // 클릭 시 파일 탐색기 열기
+                placeholder.addEventListener('click', () => {
+                    currentPlaceholder = placeholder;
+                    imageInput.click();
+                });
+            });
+
+            // 파일을 선택했을 때 이미지 적용
+            imageInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file && currentPlaceholder) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        // 기존에 업로드된 이미지가 있으면 재사용, 없으면 img 태그 생성
+                        let img = currentPlaceholder.querySelector('img.uploaded-img');
+                        if (!img) {
+                            img = document.createElement('img');
+                            img.className = 'uploaded-img';
+                            currentPlaceholder.appendChild(img);
+                        }
+                        img.src = event.target.result; // 선택한 이미지의 데이터 URL 설정
+                        
+                        // 기본 배경 아이콘 및 힌트 숨기기
+                        const bgIcon = currentPlaceholder.querySelector('i:not(.icon-badge i)');
+                        if(bgIcon) bgIcon.style.display = 'none';
+                        const hint = currentPlaceholder.querySelector('.upload-hint');
+                        if(hint) hint.style.display = 'none';
+                    };
+                    reader.readAsDataURL(file);
+                }
+                // 같은 이미지를 다시 선택해도 업로드되도록 입력값 초기화
+                imageInput.value = '';
+            });
+        });
+    </script>
+</body>
+</html>
